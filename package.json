@@ -1,0 +1,11 @@
+{
+  "name": "dashboard-av105-v2",
+  "version": "2.0.0",
+  "description": "Dashboard executivo AVENIDA 105 — V2.0, sem Google Sheets, alimentado por planilha Excel local.",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve . -l 5173",
+    "build:model": "python3 scripts/generate_modelo.py",
+    "build:zip": "python3 build.py"
+  }
+}

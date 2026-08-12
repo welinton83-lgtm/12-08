@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Dashboard de acompanhamento da obra AVENIDA 105 — V2.0">
+  <meta name="theme-color" content="#111827">
+  <title>AVENIDA 105 | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/css/style.css">
+  <link rel="stylesheet" href="./src/css/style-v2.css">
+</head>
+<body>
+  <header class="app-header" id="visao-geral">
+    <div class="header-main container">
+      <a class="brand" href="#visao-geral" aria-label="Ir para o início">
+        <img src="./assets/rocontec-logo.png" alt="Logo Rocontec">
+        <span><strong>AVENIDA 105</strong><small>Dashboard executivo · V2.0</small></span>
+      </a>
+      <div class="header-meta">
+        <div><span>Última atualização</span><strong id="update-date">—</strong></div>
+        <div><span>Fonte de dados</span><strong id="data-source-label">Modelo padrão</strong></div>
+        <button class="btn btn-secondary" id="upload-data-btn" type="button">⇪ Importar planilha</button>
+        <button class="btn btn-primary" id="share-export-btn" type="button">⇩ Gerar versão para compartilhar</button>
+        <button class="btn btn-secondary" id="refresh-btn" type="button">↻ Atualizar</button>
+      </div>
+    </div>
+    <nav class="top-nav container" aria-label="Navegação principal">
+      <a href="#visao-geral" class="active">Visão geral</a>
+      <a href="#avanco">Avanço físico</a>
+      <a href="#financeiro">Financeiro</a>
+      <a href="#atividades">Atividades</a>
+      <a href="#contratacoes">Contratações</a>
+      <a href="#canteiro">Canteiro</a>
+      <a href="#administrativo">Administrativo</a>
+      <a href="https://mtr.cetesb.sp.gov.br/#/inicio" target="_blank" rel="noopener noreferrer">Controle de MTR CETESB</a>
+    </nav>
+  </header>
+
+  <input type="file" id="excel-upload-input" accept=".xlsx,.xls" hidden>
+  <input type="file" id="photo-upload-input" accept="image/*" multiple hidden>
+  <input type="file" id="pdf-upload-input" accept="application/pdf" multiple hidden>
+
+  <main class="container">
+    <div id="alert" class="alert hidden"></div>
+    <div id="data-mode" class="data-mode hidden"></div>
+
+    <section class="hero-shell" aria-label="Apresentação do projeto">
+      <article class="hero-card hero-premium">
+        <div class="hero-image" id="hero-image">
+          <img class="hero-slide active" src="./assets/capa-slide-1.jpg" alt="Imagem 1 do empreendimento Avenida 105">
+          <img class="hero-slide" src="./assets/capa-slide-2.jpg" alt="Imagem 2 do empreendimento Avenida 105">
+          <img class="hero-slide" src="./assets/capa-slide-3.jpg" alt="Imagem 3 do empreendimento Avenida 105">
+          <img class="hero-slide" src="./assets/capa-slide-4.jpg" alt="Imagem 4 do empreendimento Avenida 105">
+          <img class="hero-slide" src="./assets/capa-slide-5.jpg" alt="Imagem 5 do empreendimento Avenida 105">
+        </div>
+        <div class="hero-overlay"></div>
+        <div class="hero-brand-mark" aria-hidden="true">
+          <img src="./assets/rocontec-logo.png" alt="">
+        </div>
+        <div class="hero-copy">
+          <span class="eyebrow">PAINEL DE ACOMPANHAMENTO</span>
+          <h1 id="project-name">AVENIDA 105</h1>
+          <p id="responsavel">Carregando informações…</p>
+          <div class="hero-actions">
+            <a class="btn btn-ghost" href="#atividades">Ver registros da obra</a>
+          </div>
+          <div class="hero-meta">
+            <div><span>Data-base</span><strong id="cover-date">—</strong></div>
+            <div><span>Responsável</span><strong id="cover-responsible">—</strong></div>
+          </div>
+        </div>
+        <aside class="partners-card" aria-label="Parceiros do projeto">
+          <span class="eyebrow">PARCEIROS</span>
+          <div class="partners-grid">
+            <div class="partner-logo"><img src="./assets/logo-parceiro-1.png" alt="Parceiro 1"></div>
+            <div class="partner-logo"><img src="./assets/logo-parceiro-2.jpg" alt="Parceiro 2"></div>
+          </div>
+        </aside>
+      </article>
+    </section>
+
+    <section class="kpi-grid" aria-label="Indicadores principais">
+      <button class="kpi" data-scroll="#avanco"><span class="kpi-icon">↗</span><span>Avanço previsto<strong id="kpi-previsto">—</strong><small>Último período</small></span></button>
+      <button class="kpi" data-scroll="#avanco"><span class="kpi-icon">✓</span><span>Avanço realizado<strong id="kpi-realizado">—</strong><small id="kpi-desvio">Previsto × realizado</small></span></button>
+      <button class="kpi" data-scroll="#financeiro"><span class="kpi-icon">R$</span><span>Fluxo aprovado<strong id="kpi-financeiro">—</strong><small>Somatório semanal</small></span></button>
+      <button class="kpi" data-scroll="#canteiro"><span class="kpi-icon">◉</span><span>Equipe no canteiro<strong id="kpi-equipe">—</strong><small>Colaboradores</small></span></button>
+      <button class="kpi" data-scroll="#atividades"><span class="kpi-icon">!</span><span>Pontos críticos<strong id="kpi-criticos">—</strong><small>Itens que exigem atenção</small></span></button>
+      <button class="kpi" data-scroll="#contratacoes"><span class="kpi-icon">▣</span><span>Contratações fechadas<strong id="kpi-contratos">—</strong><small>Etapas concluídas</small></span></button>
+    </section>
+
+    <section class="section" id="avanco">
+      <div class="section-heading"><div><p class="eyebrow">PRODUÇÃO</p><h2>Avanço físico</h2><p>Comparação entre planejamento e execução.</p></div></div>
+      <div class="grid-2">
+        <article class="panel" data-chart-panel="chart-weekly"><div class="panel-heading"><div><span>DESEMPENHO</span><h3 id="chart-weekly-title" contenteditable="false">Avanço semanal</h3></div><div class="chart-toolbar" data-toolbar-for="chart-weekly"></div></div><div class="chart-wrap"><canvas id="chart-weekly"></canvas></div></article>
+        <article class="panel" data-chart-panel="chart-cumulative"><div class="panel-heading"><div><span>EVOLUÇÃO</span><h3 id="chart-cumulative-title" contenteditable="false">Avanço acumulado</h3></div><div class="chart-toolbar" data-toolbar-for="chart-cumulative"></div></div><div class="chart-wrap"><canvas id="chart-cumulative"></canvas></div></article>
+      </div>
+      <article class="panel wide" data-chart-panel="chart-scurve"><div class="panel-heading"><div><span>VISÃO INTEGRADA</span><h3 id="chart-scurve-title" contenteditable="false">Curva S — físico e financeiro</h3></div><div class="chart-toolbar" data-toolbar-for="chart-scurve"></div></div><div class="chart-wrap tall"><canvas id="chart-scurve"></canvas></div></article>
+    </section>
+
+    <section class="section" id="financeiro">
+      <div class="section-heading"><div><p class="eyebrow">CONTROLE</p><h2>Fluxo financeiro</h2><p>Pedidos, aprovações e previsões.</p></div></div>
+      <div class="grid-2"><article class="panel" data-chart-panel="chart-fin-weekly"><div class="panel-heading"><div><span>MOVIMENTAÇÃO</span><h3 id="chart-fin-weekly-title" contenteditable="false">Pedidos e aprovações</h3></div><div class="chart-toolbar" data-toolbar-for="chart-fin-weekly"></div></div><div class="chart-wrap"><canvas id="chart-fin-weekly"></canvas></div></article><article class="panel"><div class="panel-heading"><div><span>PLANEJAMENTO</span><h3>Previsão trimestral</h3></div></div><div id="quarterly-table" class="table-wrap"></div></article></div>
+    </section>
+
+    <section class="section" id="atividades">
+      <div class="section-heading"><div><p class="eyebrow">SEMANA</p><h2>Atividades e registros</h2><p>Pendências relevantes e evidências fotográficas.</p></div></div>
+      <div class="grid-2 align-start">
+        <article class="panel"><div class="panel-heading"><div><span>PRIORIDADES</span><h3>Pontos de atenção</h3></div></div><div id="points-table" class="table-wrap"></div></article>
+        <article class="panel">
+          <div class="panel-heading"><div><span>REGISTRO VISUAL</span><h3>Fotos da obra</h3></div><button class="btn btn-ghost btn-sm" id="photo-upload-btn" type="button">⇪ Adicionar fotos</button></div>
+          <div id="gallery" class="gallery"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="contratacoes">
+      <div class="section-heading"><div><p class="eyebrow">SUPRIMENTOS</p><h2>Contratações e concessionárias</h2><p>Status das aquisições e liberações externas.</p></div></div>
+      <div class="grid-2 align-start"><article class="panel"><div class="panel-heading"><div><span>AQUISIÇÕES</span><h3>Status das contratações</h3></div></div><div id="contracts-table" class="table-wrap"></div></article><article class="panel"><div class="panel-heading"><div><span>INTERFACES</span><h3>Etapas de concessionárias</h3></div></div><div id="utilities-table" class="table-wrap"></div></article></div>
+    </section>
+
+    <section class="section" id="canteiro">
+      <div class="section-heading"><div><p class="eyebrow">CAMPO</p><h2>Canteiro</h2><p>Recursos mobilizados e organização física da obra.</p></div></div>
+      <div class="grid-2"><article class="panel" data-chart-panel="chart-workers"><div class="panel-heading"><div><span>MÃO DE OBRA</span><h3 id="chart-workers-title" contenteditable="false">Funcionários por empresa</h3></div><div class="chart-toolbar" data-toolbar-for="chart-workers"></div></div><div class="chart-wrap"><canvas id="chart-workers"></canvas></div></article><article class="panel"><div class="panel-heading"><div><span>IMPLANTAÇÃO</span><h3>Layout do canteiro</h3></div></div><div id="layout-card" class="layout-card"><span>Nenhum layout disponível.</span></div></article></div>
+    </section>
+
+    <section class="section" id="administrativo">
+      <div class="section-heading"><div><p class="eyebrow">GESTÃO</p><h2>Acompanhamento administrativo</h2><p>Documentos e registros administrativos da obra.</p></div><button class="btn btn-ghost btn-sm" id="pdf-upload-btn" type="button">⇪ Adicionar documento PDF</button></div>
+      <div id="documents-grid" class="documents-grid"></div>
+    </section>
+
+    <section class="pdf-export-section" aria-label="Gerar relatório em PDF">
+      <div class="pdf-export-card">
+        <div>
+          <span class="eyebrow">RELATÓRIO DO DIA</span>
+          <h2>Salvar dashboard em PDF</h2>
+          <p>Gera uma versão do painel com os dados e gráficos carregados neste momento.</p>
+        </div>
+        <button class="btn btn-primary pdf-export-btn" id="pdf-export-btn" type="button">▣ Gerar PDF do dia</button>
+      </div>
+    </section>
+
+    <footer><strong>AVENIDA 105</strong><span>Dados carregados a partir de planilha Excel local — sem dependência do Google Sheets</span><button class="admin-trigger-btn" id="admin-trigger-btn" type="button">Controle administrativo</button></footer>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true"><button class="icon-btn" id="lightbox-close" aria-label="Fechar">×</button><img id="lightbox-image" alt="Foto ampliada"><p id="lightbox-title"></p></div>
+
+  <div class="pdf-viewer-modal" id="admin-modal" aria-hidden="true">
+    <div class="pdf-viewer-backdrop" data-admin-close></div>
+    <div class="pdf-viewer-card" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+      <div class="pdf-viewer-header">
+        <div><span class="eyebrow">ROCONTEC</span><h2 id="admin-modal-title">Controle administrativo</h2></div>
+        <div class="pdf-viewer-actions">
+          <button class="icon-btn" id="admin-modal-close" type="button" aria-label="Fechar controle administrativo">×</button>
+        </div>
+      </div>
+      <div id="rocontec-table" class="table-wrap"></div>
+    </div>
+  </div>
+
+  <div class="pdf-viewer-modal" id="project-pdf-modal" aria-hidden="true">
+    <div class="pdf-viewer-backdrop" data-pdf-close></div>
+    <div class="pdf-viewer-card" role="dialog" aria-modal="true" aria-labelledby="project-pdf-title">
+      <div class="pdf-viewer-header">
+        <div><span class="eyebrow" id="project-pdf-label">DOCUMENTO</span><h2 id="project-pdf-title">Documento</h2></div>
+        <div class="pdf-viewer-actions">
+          <a class="btn btn-primary" id="project-pdf-new-tab" href="#" target="_blank" rel="noopener">Abrir em nova aba</a>
+          <button class="icon-btn" id="project-pdf-close" type="button" aria-label="Fechar PDF">×</button>
+        </div>
+      </div>
+      <iframe id="project-pdf-frame" title="Documento" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <div class="pdf-viewer-modal" id="upload-modal" aria-hidden="true">
+    <div class="pdf-viewer-backdrop" data-upload-close></div>
+    <div class="pdf-viewer-card upload-card" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
+      <div class="pdf-viewer-header">
+        <div><span class="eyebrow">FONTE DE DADOS</span><h2 id="upload-modal-title">Importar planilha padronizada</h2></div>
+        <div class="pdf-viewer-actions"><button class="icon-btn" id="upload-modal-close" type="button" aria-label="Fechar">×</button></div>
+      </div>
+      <div class="upload-body">
+        <p>Envie o arquivo <strong>modelo_dados.xlsx</strong> (ou uma cópia atualizada com o mesmo layout de abas) para atualizar todos os textos, indicadores, gráficos e tabelas do painel. Os dados ficam salvos neste navegador e recarregam automaticamente na próxima visita.</p>
+        <div class="dropzone" id="dropzone">
+          <strong>Arraste o arquivo .xlsx aqui</strong>
+          <span>ou</span>
+          <button class="btn btn-primary" id="dropzone-btn" type="button">Selecionar arquivo</button>
+        </div>
+        <div class="upload-status" id="upload-status"></div>
+        <div class="upload-actions">
+          <a class="btn btn-ghost" id="download-model-btn" href="./data/modelo_dados.xlsx" download>⇩ Baixar planilha-modelo</a>
+          <button class="btn btn-secondary" id="reset-data-btn" type="button">↺ Restaurar dados padrão</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pdf-viewer-modal" id="share-modal" aria-hidden="true">
+    <div class="pdf-viewer-backdrop" data-share-close></div>
+    <div class="pdf-viewer-card upload-card" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+      <div class="pdf-viewer-header">
+        <div><span class="eyebrow">COMPARTILHAMENTO</span><h2 id="share-modal-title">Gerar versão para compartilhar</h2></div>
+        <div class="pdf-viewer-actions"><button class="icon-btn" id="share-modal-close" type="button" aria-label="Fechar">×</button></div>
+      </div>
+      <div class="upload-body">
+        <p>Gera a versão atual do painel (dados, gráficos já customizados, fotos e documentos) para compartilhar com quem só vai visualizar — sem os botões de edição.</p>
+
+        <div class="share-option">
+          <h3>🌐 Publicar link (recomendado)</h3>
+          <p class="share-option-desc">Publica em um endereço fixo do seu site — quem recebe só clica e abre no navegador, sem baixar arquivo nenhum. Funciona no celular como qualquer link normal.</p>
+          <div class="share-fields">
+            <label>Endereço do link<input type="text" id="share-slug" placeholder="atual" value="atual"></label>
+            <label>Token de publicação<input type="password" id="share-token" placeholder="definido no Cloudflare Pages"></label>
+          </div>
+          <div class="upload-actions">
+            <button class="btn btn-primary" id="share-publish-btn" type="button">🌐 Publicar link</button>
+          </div>
+          <div class="share-result" id="share-result" hidden>
+            <span>Link publicado:</span>
+            <div class="share-link-row"><input type="text" id="share-result-url" readonly><button class="btn btn-secondary btn-sm" id="share-copy-btn" type="button">Copiar</button><a class="btn btn-ghost btn-sm" id="share-open-btn" href="#" target="_blank" rel="noopener">Abrir</a></div>
+          </div>
+        </div>
+
+        <div class="share-option">
+          <h3>⇩ Baixar arquivo (alternativa offline)</h3>
+          <p class="share-option-desc">Gera um arquivo .html único para enviar manualmente (e-mail, Drive). Requer que quem recebe saiba abrir arquivos HTML — prefira "Publicar link" quando possível.</p>
+          <div class="upload-actions"><button class="btn btn-secondary" id="share-generate-btn" type="button">⇩ Gerar e baixar arquivo</button></div>
+        </div>
+
+        <div class="upload-status" id="share-status">Pronto para gerar.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <div id="loading" class="loading"><div class="spinner"></div><strong>Carregando dashboard…</strong></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="./src/js/app-config.js"></script>
+  <script src="./src/js/sample-data.js"></script>
+  <script src="./src/js/db.js"></script>
+  <script src="./src/js/excel-loader.js"></script>
+  <script src="./src/js/chart-manager.js"></script>
+  <script src="./src/js/render.js"></script>
+  <script src="./src/js/documents.js"></script>
+  <script src="./src/js/share-export.js"></script>
+  <script src="./src/js/main.js"></script>
+</body>
+</html>

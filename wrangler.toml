@@ -1,0 +1,18 @@
+# wrangler.toml — usado apenas para desenvolvimento LOCAL das Pages Functions
+# (`npx wrangler pages dev .`). A configuração de produção (KV namespace real,
+# PUBLISH_TOKEN) é feita no painel do Cloudflare Pages — veja o README.
+#
+# Para testar localmente:
+#   npx wrangler pages dev . --binding PUBLISH_TOKEN=qualquer-token-de-teste --kv DASHBOARD_KV
+#
+# Este arquivo é opcional; os comandos acima já funcionam sem ele. Ele só
+# ajuda quem preferir `npx wrangler pages dev .` sem repetir os parâmetros.
+
+name = "dashboard-av105-v2"
+pages_build_output_dir = "."
+compatibility_date = "2026-08-11"
+
+# Descomente e preencha após criar o namespace real (veja README):
+# [[kv_namespaces]]
+# binding = "DASHBOARD_KV"
+# id = "SEU_ID_DE_NAMESPACE_AQUI"

@@ -1,0 +1,8 @@
+[build]
+  publish = "."
+  command = "echo 'Sem build — projeto estático'"
+
+[[headers]]
+  for = "/*.xlsx"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
